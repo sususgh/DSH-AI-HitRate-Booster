@@ -1,0 +1,4 @@
+# Register the AI HitRate Booster client bundle in DSH.
+- insert:
+    - id: dsh-ai-hitrate-booster
+      name: '@sususgh/dsh-ai-hitrate-booster'
