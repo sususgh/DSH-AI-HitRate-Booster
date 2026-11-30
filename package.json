@@ -1,0 +1,29 @@
+{
+  "name": "@sususgh/dsh-ai-hitrate-booster",
+  "version": "1.0.0",
+  "description": "A DSH plugin for intent-aware model guidance, retrieval planning, answer quality checks and API diagnostics.",
+  "type": "module",
+  "license": "MIT",
+  "author": "sususgh",
+  "repository": { "type": "git", "url": "https://github.com/sususgh/DSH-AI-HitRate-Booster.git" },
+  "homepage": "https://github.com/sususgh/DSH-AI-HitRate-Booster",
+  "bugs": { "url": "https://github.com/sususgh/DSH-AI-HitRate-Booster/issues" },
+  "keywords": ["dsh-plugin", "deepseek-harness", "ai-routing", "rag", "answer-quality", "diagnostics"],
+  "files": ["dsh", "cordis.patch.yml", "README.md", "LICENSE", "docs"],
+  "exports": {
+    ".": "./dsh/index.js",
+    "./dsh": "./dsh/index.js",
+    "./client": "./dsh/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "inject": ["slots"], "platform": "web", "immediately": true }
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check dsh/index.js && node --check dsh/client.js && node --test"
+  },
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=22.13" }
+}
