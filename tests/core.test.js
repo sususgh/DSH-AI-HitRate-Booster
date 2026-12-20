@@ -56,3 +56,25 @@ test('degrades gracefully without LLM registry', async () => {
   const result = await tools[2].execute();
   assert.equal(result.available, false);
 });
+
+test('registers deep complex-task planning tool', () => {
+  const { tools } = harness();
+  assert.ok(tools.some(x => x.name === 'ai_hitrate_deep_task'));
+});
+
+test('deep task planner creates 3D modeling checkpoints and quality gates', async () => {
+  const { tools } = harness();
+  const tool = tools.find(x => x.name === 'ai_hitrate_deep_task');
+  const result = await tool.execute({ question: 'Create a detailed 3D character model with clean topology, UVs, materials and export validation.' });
+  assert.equal(result.taskClass, 'complex');
+  assert.equal(result.domain, '3d_modeling');
+  assert.ok(result.phases.some(x => x.phase === 'geometry'));
+  assert.ok(result.qualityChecks.some(x => x.includes('拓扑')));
+  assert.equal(result.executionPolicy.verifyEachPhaseBeforeContinuing, true);
+});
+
+test('deep task planner rejects empty task descriptions', async () => {
+  const { tools } = harness();
+  const tool = tools.find(x => x.name === 'ai_hitrate_deep_task');
+  await assert.rejects(() => tool.execute({ question: ' ' }), /QUESTION_REQUIRED/);
+});
