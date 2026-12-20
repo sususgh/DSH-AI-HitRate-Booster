@@ -22,7 +22,7 @@ test('exports DSH plugin metadata', () => {
 
 test('registers four quality tools', () => {
   const { tools } = harness();
-  assert.deepEqual(tools.map(x => x.name), ['ai_hitrate_prepare', 'ai_hitrate_verify', 'ai_hitrate_models', 'ai_hitrate_metrics']);
+  assert.deepEqual(tools.map(x => x.name), ['ai_hitrate_prepare', 'ai_hitrate_verify', 'ai_hitrate_models', 'ai_hitrate_metrics', 'ai_hitrate_deep_task']);
 });
 
 test('prepare classifies coding and recommends coder-like model', async () => {
