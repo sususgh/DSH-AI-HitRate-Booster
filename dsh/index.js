@@ -96,6 +96,76 @@ function register(ctx, definition) {
   ctx.tools.register(definition);
 }
 
+function buildDeepTaskPlan(question, domain = 'auto', mode = 'deep') {
+  const q = safeText(question, 6000);
+  const lower = q.toLowerCase();
+  const modeling = /3d|cad|model(?:ing|ling)?|mesh|geometry|sculpt|建模|三维|模型|网格|几何|拓扑|贴图|材质|动画/.test(lower);
+  const software = /architecture|system design|repository|codebase|refactor|架构|系统设计|仓库|代码库|重构/.test(lower);
+  const research = /research|paper|literature|experiment|研究|论文|文献|实验/.test(lower);
+  const complex = modeling || software || research || q.length > 900 || /multi.?step|end.?to.?end|完整方案|复杂任务|多步骤|从零开始/.test(lower);
+  const selectedDomain = domain === 'auto' ? (modeling ? '3d_modeling' : software ? 'software_engineering' : research ? 'research' : 'general') : domain;
+  const phases = selectedDomain === '3d_modeling'
+    ? [
+        { phase: 'requirements', goal: '明确用途、尺寸/单位、目标平台、风格、格式和验收标准', gate: '需求与约束已确认' },
+        { phase: 'reference_and_blockout', goal: '收集参考并建立低细节形体/场景', gate: '比例、轮廓和结构通过检查' },
+        { phase: 'geometry', goal: '细化几何、拓扑、法线、尺度与部件关系', gate: '无明显非流形/穿插/比例错误' },
+        { phase: 'materials_and_lighting', goal: '制作材质、贴图、灯光与相机', gate: '材质表现和视觉目标一致' },
+        { phase: 'validation_and_export', goal: '检查性能、UV、贴图路径、格式和导出结果', gate: '目标软件可重新打开并通过验收' },
+      ]
+    : selectedDomain === 'software_engineering'
+      ? [
+          { phase: 'requirements', goal: '拆解目标、用户流程、边界和非功能需求', gate: '验收条件可测试' },
+          { phase: 'architecture', goal: '设计模块、接口、数据流和失败处理', gate: '接口与依赖关系明确' },
+          { phase: 'implementation', goal: '按最小可验证切片实现', gate: '每个切片有对应测试' },
+          { phase: 'integration', goal: '验证模块协作、兼容性和回归风险', gate: '集成测试通过' },
+          { phase: 'release_review', goal: '检查安全、性能、文档和部署回滚', gate: '发布清单全部通过' },
+        ]
+      : selectedDomain === 'research'
+        ? [
+            { phase: 'question', goal: '定义研究问题、范围和可证伪假设', gate: '问题与指标明确' },
+            { phase: 'evidence', goal: '检索原始来源并评估质量、时间和偏倚', gate: '关键结论有可追溯证据' },
+            { phase: 'analysis', goal: '区分事实、推断、不确定性并检查替代解释', gate: '分析可复核' },
+            { phase: 'synthesis', goal: '综合证据并标注局限与冲突', gate: '结论不超出证据' },
+            { phase: 'verification', goal: '复查引用、数字、方法和反例', gate: '引用与关键数据核验完成' },
+          ]
+        : [
+            { phase: 'scope', goal: '明确目标、输入、约束和完成定义', gate: '范围可执行' },
+            { phase: 'decompose', goal: '拆成有依赖关系的子任务并排序', gate: '每个子任务有产出' },
+            { phase: 'execute', goal: '分阶段完成，每阶段保留可检查结果', gate: '阶段产出符合要求' },
+            { phase: 'verify', goal: '用独立检查、反例和边界条件验证', gate: '关键要求逐项通过' },
+            { phase: 'deliver', goal: '汇总结果、假设、限制和下一步', gate: '交付物完整且可复现' },
+          ];
+  const precision = mode === 'precision';
+  return {
+    taskClass: complex ? 'complex' : 'standard',
+    domain: selectedDomain,
+    mode: precision ? 'precision' : 'deep',
+    phases,
+    executionPolicy: {
+      workInSmallCheckpoints: true,
+      confirmHighImpactAssumptions: true,
+      separateFactsFromAssumptions: true,
+      verifyEachPhaseBeforeContinuing: true,
+      useIndependentFinalReview: true,
+      avoidRepeatingCompletedWork: true,
+      retrieveExternalEvidenceWhenFreshOrSpecializedFactsAreNeeded: true,
+      askBeforeIrreversibleActions: true,
+    },
+    efficiency: {
+      planBeforeExecution: true,
+      parallelizeOnlyIndependentSubtasks: true,
+      reuseValidatedArtifacts: true,
+      stopAndReplanWhenRequirementsChange: true,
+      contextManagement: 'Keep a concise decision log, preserve constraints, and summarize completed checkpoints instead of replaying the full history.',
+    },
+    qualityChecks: selectedDomain === '3d_modeling'
+      ? ['尺寸/单位与比例', '几何完整性与拓扑', '法线和部件穿插', 'UV/贴图/材质路径', '目标格式导出与重开验证']
+      : ['需求覆盖率', '关键事实/计算/接口核验', '边界条件与反例', '失败路径和安全性', '最终交付可复现性'],
+    confidencePolicy: 'Do not invent a numeric hit-rate score. Mark each requirement as verified, uncertain, blocked, or not tested; confidence must follow evidence.',
+    limitations: ['This tool provides a task-execution scaffold; it does not force hidden model reasoning or guarantee correctness.', 'Actual 3D geometry creation requires a connected modeling tool/engine; this plan alone does not generate a model.'],
+  };
+}
+
 export function apply(ctx) {
   if (!ctx?.tools || typeof ctx.tools.register !== 'function') {
     console.error('[dsh-ai-hitrate-booster] DSH tools service unavailable; no tools registered.');
