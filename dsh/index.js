@@ -289,4 +289,27 @@ export function apply(ctx) {
       };
     },
   });
+
+  register(ctx, {
+    name: 'ai_hitrate_deep_task',
+    description: 'Create a checkpointed execution plan for complex tasks, including software engineering, research and 3D modeling. Planning only; it does not execute the task or guarantee correctness.',
+    parameters: {
+      type: 'object',
+      properties: {
+        question: { type: 'string', description: 'The task description to decompose.' },
+        domain: { type: 'string', enum: ['auto', 'general', '3d_modeling', 'software_engineering', 'research'], description: 'Optional task domain; auto-detect by default.' },
+        mode: { type: 'string', enum: ['deep', 'precision'], description: 'Deep planning or precision-focused planning.' },
+      },
+      required: ['question'],
+      additionalProperties: false,
+    },
+    output: OBJECT_OUTPUT,
+    async execute(args = {}) {
+      const question = safeText(args.question, 6000).trim();
+      if (!question) throw new Error('QUESTION_REQUIRED');
+      const domain = ['auto', 'general', '3d_modeling', 'software_engineering', 'research'].includes(args.domain) ? args.domain : 'auto';
+      const mode = args.mode === 'precision' ? 'precision' : 'deep';
+      return buildDeepTaskPlan(question, domain, mode);
+    },
+  });
 }
