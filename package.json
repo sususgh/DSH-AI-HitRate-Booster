@@ -1,6 +1,6 @@
 {
   "name": "@sususgh/dsh-ai-hitrate-booster",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A DSH plugin for intent-aware model guidance, retrieval planning, answer quality checks and API diagnostics.",
   "type": "module",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "repository": { "type": "git", "url": "https://github.com/sususgh/DSH-AI-HitRate-Booster.git" },
   "homepage": "https://github.com/sususgh/DSH-AI-HitRate-Booster",
   "bugs": { "url": "https://github.com/sususgh/DSH-AI-HitRate-Booster/issues" },
-  "keywords": ["dsh-plugin", "deepseek-harness", "ai-routing", "rag", "answer-quality", "diagnostics"],
+  "keywords": ["dsh-plugin", "deepseek-harness", "ai-routing", "rag", "answer-quality", "deep-reasoning", "complex-task-planning", "3d-modeling", "diagnostics"],
   "files": ["dsh", "cordis.patch.yml", "README.md", "LICENSE", "docs"],
   "exports": {
     ".": "./dsh/index.js",
