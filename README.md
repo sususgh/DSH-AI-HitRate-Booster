@@ -57,3 +57,7 @@ npm run check
 ```
 
 See [architecture](docs/ARCHITECTURE.zh-CN.md) and [testing](docs/TESTING.zh-CN.md).
+
+## License
+
+This project’s original code authored by `sususgh` in versions released under MITNC-1.0 is licensed under the MIT + NO CLAUDE License (MITNC-1.0). The license text is provided in [`LICENSE`](./LICENSE). Anthropic, PBC and the other Excluded Parties defined in that license are not granted rights under it. Third-party components, upstream code, and previously distributed versions remain subject to their respective original licenses and grants.
